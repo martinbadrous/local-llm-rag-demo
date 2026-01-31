@@ -1,153 +1,79 @@
-# Local LLM with RAG (Retrieval Augmented Generation) – Windows Setup
+# 🤖 Local LLM with RAG (Retrieval Augmented Generation) – Windows Setup
 
-This project demonstrates how to run an open-source Large Language Model (LLM) locally on a Windows machine using Ollama, and how to build a simple Retrieval Augmented Generation (RAG) pipeline that allows the model to answer questions based on your own documents.
-
-The goal is to show a minimal, practical example of:
-
-- Running a local LLM (no cloud, no API keys)
-- Creating embeddings for documents
-- Storing them in a vector database
-- Retrieving relevant context
-- Asking questions grounded in private data
-
----
-
-## 🚀 Features
-
-- Local inference using Ollama  
-- Mistral LLM for text generation  
-- mxbai-embed-large model for embeddings  
-- ChromaDB as vector store  
-- Simple Python script for RAG  
-- Fully offline and privacy-preserving  
+This project demonstrates how to run an open-source Large Language Model (LLM) locally on Windows using **Ollama**. It features a streamlined **RAG pipeline**, allowing the model to provide grounded answers based on your private documents without ever sending data to the cloud.
 
 ---
 
 ## 🧱 Architecture Overview
 
-User Question
-│
-▼
-Python Script (rag.py)
-│
-├── Loads document.txt
-├── Splits text into chunks
-├── Creates embeddings
-├── Stores vectors in ChromaDB
-│
-▼
-Relevant Chunks Retrieved
-│
-▼
-Mistral LLM (via Ollama)
-│
-▼
-Answer Returned to User
+
+
+1.  **Ingestion**: `document.txt` is loaded and split into manageable chunks.
+2.  **Embedding**: Text chunks are converted into numerical vectors using `mxbai-embed-large`.
+3.  **Storage**: Vectors are stored in **ChromaDB** (a local vector database).
+4.  **Retrieval**: When a user asks a question, the most relevant chunks are fetched from the DB.
+5.  **Generation**: The **Mistral** LLM uses the retrieved context to generate a factual response.
+
+---
+
+## 🚀 Features
+- **Privacy First**: 100% offline; no API keys or cloud subscriptions required.
+- **Local Inference**: Powered by Ollama for high-performance local LLM execution.
+- **Vector Search**: Semantic retrieval using ChromaDB and LangChain.
+- **Flexible Data**: Simply drop text into `document.txt` to update the knowledge base.
 
 ---
 
 ## 📦 Requirements
-
-- Windows 10/11  
-- Python 3.10+  
-- Git  
-- Ollama  
-- Docker Desktop (optional, for Open WebUI)  
+- **OS**: Windows 10/11
+- **Python**: 3.10 or higher
+- **Ollama**: [Download for Windows](https://ollama.com/download/windows)
+- **Hardware**: 8GB RAM minimum (16GB+ & NVIDIA GPU recommended)
 
 ---
 
 ## 🔧 Installation
 
-### Install Python libraries
+### 1. Install Python Libraries
+Open PowerShell or Command Prompt and run:
+bash
+pip install langchain langchain-community chromadb ollama
 
+2. Pull Ollama Models
+Ensure the Ollama application is running in your system tray, then download the models:
 
----
+Bash
+ollama pull mistral
+ollama pull mxbai-embed-large
+▶️ Running the Project
+Prepare Data: Ensure document.txt exists in the folder with your private information.
 
-### Install Ollama models
+Execute: Run the Python script:
 
+Bash
+python rag.py
+Result: The script will print an answer to the terminal based strictly on your local file content.
 
----
+🌐 Optional: Chat Interface (Open WebUI)
+For a ChatGPT-style interface instead of a terminal, run this via Docker:
 
-## ▶ Running the Project
+Bash
+docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui ghcr.io/open-webui/open-webui:main
+Then visit: http://localhost:3000/
 
-Ensure these files exist:
+🛠 Troubleshooting
+Slow Performance: Check if Ollama is using your GPU. If using CPU, response times will be slower.
 
+404 Errors: Ensure Ollama is running and that you successfully performed the ollama pull commands.
 
-Run:
+Database Errors: If you change embedding models, delete the chroma folder to reset the database.
 
-
-You should see an answer printed in the terminal based on the contents of document.txt.
-
----
-
-## 📄 Editing the Knowledge Source
-
-Open document.txt and replace its contents with your own data:
-
-- Company documentation  
-- Policies  
-- Manuals  
-- Articles  
-- Notes  
-
----
-
-## 🧠 Example Query
-
-Inside rag.py:
-
-
-You can change the question to anything.
-
----
-
-## 🌐 Optional: Chat Interface (Open WebUI)
-
-Run:docker run -d --name open-webui -p 3000:3000 --add-host=host.docker.internal:host-gateway -v open-webui-data:/app/backend/data ghcr.io/open-webui/open-webui:main
-
-
-Open:http://localhost:3000/
-
-Connect Open WebUI to Ollama and choose model: mistral.
-
----
-
-## 🔐 Why Local LLMs?
-
-- Data never leaves the machine  
-- Better privacy and compliance  
-- Predictable costs  
-- Works offline  
-- Can be customized  
-
----
-
-## 📌 Use Cases
-
-- Internal document Q&A  
-- Knowledge base assistant  
-- Technical support chatbot  
-- Contract analysis  
-- Research assistant  
-
----
-
-## 📁 Project Structure
-
+📁 Project Structure
+Plaintext
 local-llm-rag-demo/
-├─ rag.py
-├─ document.txt
-└─ README.md
+├─ rag.py           # The RAG logic (LangChain/ChromaDB)
+├─ document.txt     # Your private knowledge base
+└─ README.md        # Documentation
+Author: Martin Badrous
 
----
-
-## 📜 License
-
-MIT License
-
----
-
-## 👤 Author
-
-Martin Badrous
-
+License: MIT
