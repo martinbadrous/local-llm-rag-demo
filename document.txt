@@ -1,0 +1,3 @@
+This is a test document.
+It contains information about artificial intelligence, computer vision, and machine learning.
+The purpose is to test local LLM retrieval augmented generation.
