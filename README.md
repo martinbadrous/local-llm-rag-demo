@@ -1,84 +1,93 @@
-# Local LLM RAG Demo (Ollama + Chroma + LangChain)
+# 🤖 Local LLM RAG Demo
 
-A clean, practical starter project for running **Retrieval-Augmented Generation (RAG)** fully on your machine.
+> Build a fully local Retrieval-Augmented Generation (RAG) pipeline with **Ollama + Chroma + LangChain**.
 
-This repo lets you:
-- ingest a local text file,
-- build embeddings with Ollama,
-- store vectors in Chroma,
-- and ask grounded questions against that document.
-
-No cloud APIs required.
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](#-prerequisites)
+[![Ollama](https://img.shields.io/badge/LLM-Ollama-black.svg)](https://ollama.com)
+[![Vector%20DB](https://img.shields.io/badge/Vector%20DB-Chroma-6f42c1.svg)](https://www.trychroma.com)
 
 ---
 
-## Why this project
+## ✨ What this repo gives you
 
-If you want to learn RAG without deploying infrastructure, this is a minimal working setup:
-- **Simple data source**: one local `document.txt`
-- **Simple runtime**: one Python script (`rag.py`)
-- **Local models**: served by Ollama
-- **Portable workflow**: build once, query many times
-
----
-
-## Architecture
-
-1. **Load**: Read the source text file.
-2. **Chunk**: Split into overlapping segments for better retrieval.
-3. **Embed**: Convert chunks to vectors with an embedding model (`mxbai-embed-large` by default).
-4. **Store**: Persist vectors in Chroma (`./chroma_db`).
-5. **Retrieve + Generate**: Fetch top-k relevant chunks and answer with a local LLM (`phi3` by default).
+- 📄 Load private local text (`document.txt`)
+- ✂️ Split content into retrieval-friendly chunks
+- 🧠 Create embeddings with Ollama (`mxbai-embed-large`)
+- 🗂️ Store vectors in local Chroma (`./chroma_db`)
+- 💬 Ask grounded questions with a local LLM (`phi3`)
+- 🔒 Stay fully offline (no cloud API keys required)
 
 ---
 
-## Project structure
+## ⚡ Quickstart (2–3 minutes)
 
-```text
-local-llm-rag-demo/
-├── rag.py         # CLI app: build index, ask one question, or chat interactively
-├── document.txt   # Example knowledge base
-└── README.md      # Documentation
-```
-
----
-
-## Prerequisites
-
-- Python 3.10+
-- [Ollama](https://ollama.com/download)
-- Enough RAM for your chosen models (8GB minimum, 16GB+ recommended)
-
----
-
-## Setup
-
-### 1) Install Python dependencies
+### 1) 📦 Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2) Pull local Ollama models
+### 2) 🧲 Pull models in Ollama
 
 ```bash
 ollama pull mxbai-embed-large
 ollama pull phi3
 ```
 
-> You can swap models later via CLI flags.
-
----
-
-## Usage
-
-### Step A — Build the vector database
+### 3) 🏗️ Build your index
 
 ```bash
 python rag.py build --source document.txt
 ```
 
-Optional tuning:
+### 4) ❓ Ask a question
+
+```bash
+python rag.py ask "What is this document about?"
+```
+
+### 5) 💬 Optional interactive chat
+
+```bash
+python rag.py chat
+```
+
+Type `quit` or `exit` to stop.
+
+---
+
+## 🏗️ How it works (RAG flow)
+
+1. **Load** → Read your source text.
+2. **Chunk** → Create overlapping chunks for better recall.
+3. **Embed** → Convert chunks into vectors.
+4. **Store** → Persist vectors in Chroma.
+5. **Retrieve + Generate** → Pull top-k chunks and answer with LLM.
+
+---
+
+## 🧭 CLI reference
+
+```bash
+python rag.py --help
+python rag.py build --help
+python rag.py ask --help
+```
+
+### Global options
+
+| Flag | Default | Description |
+|---|---|---|
+| `--db-dir` | `chroma_db` | Chroma persistence directory |
+| `--embed-model` | `mxbai-embed-large` | Ollama embedding model |
+| `--llm-model` | `phi3` | Ollama generation model |
+| `--top-k` | `3` | Number of chunks retrieved |
+
+### Subcommands
+
+- `build` 🏗️ → build/update vector index from a source file
+- `ask` ❓ → answer one question from the indexed data
+- `chat` 💬 → start interactive Q&A loop
 
 ```bash
 python rag.py build \
@@ -91,63 +100,64 @@ python rag.py build \
 
 ### Step B — Ask one question
 
-```bash
-python rag.py ask "What is this document about?"
-```
+## 🎛️ Tuning examples
 
-### Step C — Start interactive chat
+### Bigger chunks + more overlap
 
 ```bash
-python rag.py chat
+python rag.py build \
+  --source document.txt \
+  --chunk-size 700 \
+  --chunk-overlap 120
 ```
 
-Type `quit` or `exit` to stop.
+### More retrieval context
+
+```bash
+python rag.py --top-k 5 ask "Summarize the key topics"
+```
+
+### Switch models
+
+```bash
+python rag.py --embed-model mxbai-embed-large --llm-model phi3 ask "Explain this document"
+```
 
 ---
 
-## Full CLI reference
+## 🛠️ Troubleshooting
 
-```bash
-python rag.py --help
-python rag.py build --help
-python rag.py ask --help
-```
-
-Global flags:
-- `--db-dir` (default: `chroma_db`)
-- `--embed-model` (default: `mxbai-embed-large`)
-- `--llm-model` (default: `phi3`)
-- `--top-k` (default: `3`)
-
-Subcommands:
-- `build` → create/update index from source text
-- `ask` → one-shot question answering
-- `chat` → interactive Q&A loop
-
----
-
-## Troubleshooting
-
-- **Model not found**: run `ollama pull <model-name>`.
-- **Connection errors to Ollama**: ensure Ollama is running locally.
-- **Bad/old retrieval results**: rebuild index after source changes:
+- **Model not found** → run `ollama pull <model-name>`.
+- **Cannot connect to Ollama** → ensure Ollama is running locally.
+- **Stale retrieval results** → rebuild index after changing source data:
   ```bash
   rm -rf chroma_db
   python rag.py build --source document.txt
   ```
-- **Slow answers**: use smaller models or lower `--top-k`.
+- **Answers are slow** → use a smaller LLM or reduce `--top-k`.
 
 ---
 
-## Practical tuning tips
+## 📁 Project structure
 
-- Increase `--chunk-size` for broader context per chunk.
-- Increase `--chunk-overlap` to reduce boundary information loss.
-- Increase `--top-k` for recall; decrease for faster responses.
-- Try stronger LLMs if answers are too brief, but expect slower inference.
+```text
+local-llm-rag-demo/
+├── rag.py           # CLI app (build / ask / chat)
+├── document.txt     # Example source document
+├── requirements.txt # Python dependencies
+└── README.md        # This guide
+```
 
 ---
 
-## License
+## ✅ Prerequisites
+
+- Python 3.10+
+- [Ollama](https://ollama.com/download)
+- 8GB RAM minimum (16GB+ recommended)
+
+---
+
+## 📜 License
 
 MIT
