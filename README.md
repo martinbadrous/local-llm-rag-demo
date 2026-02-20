@@ -1,108 +1,154 @@
-# 🤖 Local LLM with RAG (Retrieval Augmented Generation) – Windows Setup
+# 🤖 Local LLM RAG Demo
 
-Run an open-source Large Language Model (LLM) locally on Windows using **Ollama**. This project features a streamlined **RAG pipeline** that provides grounded answers based on your private documents—100% offline, no cloud required.
+> Build a fully local Retrieval-Augmented Generation (RAG) pipeline with **Ollama + Chroma + LangChain**.
 
----
-
-## 🧱 Architecture Overview
-
-1. **Ingestion**: `document.txt` is loaded and split into manageable chunks
-2. **Embedding**: Text chunks are converted into numerical vectors using `mxbai-embed-large`
-3. **Storage**: Vectors are stored in **ChromaDB** (a local vector database)
-4. **Retrieval**: When you ask a question, the most relevant chunks are fetched from the database
-5. **Generation**: The **Mistral** LLM uses the retrieved context to generate a factual response
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](#-prerequisites)
+[![Ollama](https://img.shields.io/badge/LLM-Ollama-black.svg)](https://ollama.com)
+[![Vector%20DB](https://img.shields.io/badge/Vector%20DB-Chroma-6f42c1.svg)](https://www.trychroma.com)
 
 ---
 
-## 🚀 Features
+## ✨ What this repo gives you
 
-- **Privacy First**: 100% offline; no API keys or cloud subscriptions required
-- **Local Inference**: Powered by Ollama for high-performance local LLM execution
-- **Vector Search**: Semantic retrieval using ChromaDB and LangChain
-- **Flexible Data**: Simply drop text into `document.txt` to update the knowledge base
-
----
-
-## 📦 Requirements
-
-- **OS**: Windows 10/11
-- **Python**: 3.10 or higher
-- **Ollama**: [Download for Windows](https://ollama.com/download/windows)
-- **Hardware**: 8GB RAM minimum (16GB+ RAM & NVIDIA GPU recommended)
+- 📄 Load private local text (`document.txt`)
+- ✂️ Split content into retrieval-friendly chunks
+- 🧠 Create embeddings with Ollama (`mxbai-embed-large`)
+- 🗂️ Store vectors in local Chroma (`./chroma_db`)
+- 💬 Ask grounded questions with a local LLM (`phi3`)
+- 🔒 Stay fully offline (no cloud API keys required)
 
 ---
 
-## 🔧 Installation & Setup
+## ⚡ Quickstart (2–3 minutes)
 
-### 1. Install Python Libraries
-
-Open PowerShell or Command Prompt and run:
+### 1) 📦 Install dependencies
 
 ```bash
-pip install langchain langchain-community chromadb ollama
+pip install -r requirements.txt
 ```
 
-### 2. Pull Ollama Models
-
-Ensure the Ollama application is running in your system tray, then download the required models:
+### 2) 🧲 Pull models in Ollama
 
 ```bash
-ollama pull mistral
 ollama pull mxbai-embed-large
+ollama pull phi3
 ```
 
----
-
-## ▶️ Running the Project
-
-1. **Prepare Data**: Ensure `document.txt` exists in the project folder with your private information
-2. **Execute**: Run the Python script:
+### 3) 🏗️ Build your index
 
 ```bash
-python rag.py
+python rag.py build --source document.txt
 ```
 
-3. **Result**: The script will print an answer to the terminal based strictly on your local file content
-
----
-
-## 🌐 Optional: Chat Interface (Open WebUI)
-
-For a ChatGPT-style interface instead of a terminal, run this via Docker:
+### 4) ❓ Ask a question
 
 ```bash
-docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui ghcr.io/open-webui/open-webui:main
+python rag.py ask "What is this document about?"
 ```
 
-Then visit: **http://localhost:3000/**
+### 5) 💬 Optional interactive chat
+
+```bash
+python rag.py chat
+```
+
+Type `quit` or `exit` to stop.
 
 ---
 
-## 🛠 Troubleshooting
+## 🏗️ How it works (RAG flow)
 
-- **Slow Performance**: Check if Ollama is using your GPU. CPU-only mode will be significantly slower
-- **404 Errors**: Ensure Ollama is running and that you successfully executed the `ollama pull` commands
-- **Database Errors**: If you change embedding models, delete the `chroma` folder to reset the database
+1. **Load** → Read your source text.
+2. **Chunk** → Create overlapping chunks for better recall.
+3. **Embed** → Convert chunks into vectors.
+4. **Store** → Persist vectors in Chroma.
+5. **Retrieve + Generate** → Pull top-k chunks and answer with LLM.
 
 ---
 
-## 📁 Project Structure
+## 🧭 CLI reference
 
+```bash
+python rag.py --help
+python rag.py build --help
+python rag.py ask --help
 ```
+
+### Global options
+
+| Flag | Default | Description |
+|---|---|---|
+| `--db-dir` | `chroma_db` | Chroma persistence directory |
+| `--embed-model` | `mxbai-embed-large` | Ollama embedding model |
+| `--llm-model` | `phi3` | Ollama generation model |
+| `--top-k` | `3` | Number of chunks retrieved |
+
+### Subcommands
+
+- `build` 🏗️ → build/update vector index from a source file
+- `ask` ❓ → answer one question from the indexed data
+- `chat` 💬 → start interactive Q&A loop
+
+---
+
+## 🎛️ Tuning examples
+
+### Bigger chunks + more overlap
+
+```bash
+python rag.py build \
+  --source document.txt \
+  --chunk-size 700 \
+  --chunk-overlap 120
+```
+
+### More retrieval context
+
+```bash
+python rag.py --top-k 5 ask "Summarize the key topics"
+```
+
+### Switch models
+
+```bash
+python rag.py --embed-model mxbai-embed-large --llm-model phi3 ask "Explain this document"
+```
+
+---
+
+## 🛠️ Troubleshooting
+
+- **Model not found** → run `ollama pull <model-name>`.
+- **Cannot connect to Ollama** → ensure Ollama is running locally.
+- **Stale retrieval results** → rebuild index after changing source data:
+  ```bash
+  rm -rf chroma_db
+  python rag.py build --source document.txt
+  ```
+- **Answers are slow** → use a smaller LLM or reduce `--top-k`.
+
+---
+
+## 📁 Project structure
+
+```text
 local-llm-rag-demo/
-├── rag.py           # The RAG logic (LangChain/ChromaDB)
-├── document.txt     # Your private knowledge base
-└── README.md        # Documentation
+├── rag.py           # CLI app (build / ask / chat)
+├── document.txt     # Example source document
+├── requirements.txt # Python dependencies
+└── README.md        # This guide
 ```
 
 ---
 
-## 📝 License
+## ✅ Prerequisites
 
-MIT License
+- Python 3.10+
+- [Ollama](https://ollama.com/download)
+- 8GB RAM minimum (16GB+ recommended)
 
 ---
 
-## 👨‍💻 Author
+## 📜 License
 
-**Martin Badrous**
+MIT
