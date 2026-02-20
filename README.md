@@ -1,4 +1,4 @@
-# 🤖 Local LLM RAG Demo
+# 🤖 Local LLM RAG Demo (Ollama + Chroma + LangChain)
 
 > Build a fully local Retrieval-Augmented Generation (RAG) pipeline with **Ollama + Chroma + LangChain**.
 
@@ -8,18 +8,17 @@
 
 ---
 
-## ✨ What this repo gives you
+## ✨ Why this project
 
-- 📄 Load private local text (`document.txt`)
-- ✂️ Split content into retrieval-friendly chunks
-- 🧠 Create embeddings with Ollama (`mxbai-embed-large`)
-- 🗂️ Store vectors in local Chroma (`./chroma_db`)
-- 💬 Ask grounded questions with a local LLM (`phi3`)
-- 🔒 Stay fully offline (no cloud API keys required)
+This repo is a minimal, practical RAG starter:
+- 📄 **Simple data source**: a single local `document.txt`
+- 🧩 **Simple runtime**: one script (`rag.py`) with clear subcommands
+- 🧠 **Local models**: embedding + generation via Ollama
+- 🔒 **Private by design**: no cloud API keys required
 
 ---
 
-## ⚡ Quickstart (2–3 minutes)
+## 🚀 Quickstart (2–3 minutes)
 
 ### 1) 📦 Install dependencies
 
@@ -56,13 +55,13 @@ Type `quit` or `exit` to stop.
 
 ---
 
-## 🏗️ How it works (RAG flow)
+## 🏗️ Architecture (RAG flow)
 
-1. **Load** → Read your source text.
-2. **Chunk** → Create overlapping chunks for better recall.
-3. **Embed** → Convert chunks into vectors.
-4. **Store** → Persist vectors in Chroma.
-5. **Retrieve + Generate** → Pull top-k chunks and answer with LLM.
+1. **Load** → Read your source text file.
+2. **Chunk** → Split into overlapping chunks for better retrieval.
+3. **Embed** → Convert chunks into vectors (`mxbai-embed-large` by default).
+4. **Store** → Persist vectors in Chroma (`./chroma_db`).
+5. **Retrieve + Generate** → Pull top-k chunks and answer with `phi3`.
 
 ---
 
